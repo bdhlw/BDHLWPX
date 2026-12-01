@@ -3,7 +3,7 @@
     "title": "互联网“编导拍播”培训课程安排",
     "subtitle": "2026-2027学年度 · 产学研发展中心",
     "source": "2026-2027学年度编拍播导培训课程安排_261112_2.docx",
-    "updatedAt": "2026-12-01T07:35:51.917Z",
+    "updatedAt": "2026-12-01T07:49:38.283Z",
     "total": 38
   },
   "sessions": [
@@ -283,17 +283,6 @@
       "kind": "lesson"
     },
     {
-      "id": "s027",
-      "date": "2027-01-07",
-      "start": "",
-      "end": "",
-      "title": "“邦德自媒体骨干工作坊” 第三节",
-      "teacher": "王子健",
-      "expected": "9人",
-      "track": "workshop",
-      "kind": "lesson"
-    },
-    {
       "id": "s028",
       "date": "2027-02-23",
       "start": "",
@@ -302,6 +291,17 @@
       "teacher": "王子健",
       "expected": "30人",
       "track": "ip",
+      "kind": "lesson"
+    },
+    {
+      "id": "s027",
+      "date": "2027-02-25",
+      "start": "",
+      "end": "",
+      "title": "“邦德自媒体骨干工作坊” 第三节",
+      "teacher": "王子健",
+      "expected": "9人",
+      "track": "workshop",
       "kind": "lesson"
     },
     {
