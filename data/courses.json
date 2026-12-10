@@ -3,7 +3,7 @@
     "title": "互联网“编导拍播”培训课程安排",
     "subtitle": "2026-2027学年度 · 产学研发展中心",
     "source": "2026-2027学年度编拍播导培训课程安排_261112_2.docx",
-    "updatedAt": "2026-12-01T07:49:38.283Z",
+    "updatedAt": "2026-12-10T07:44:54.313Z",
     "total": 38
   },
   "sessions": [
@@ -175,8 +175,8 @@
     {
       "id": "s015",
       "date": "2026-12-09",
-      "start": "",
-      "end": "",
+      "start": "16:30",
+      "end": "17:30",
       "title": "“自媒体IP”培训 第二节",
       "teacher": "王子健",
       "expected": "30人",
@@ -184,25 +184,36 @@
       "kind": "lesson"
     },
     {
-      "id": "s020",
-      "date": "2026-12-10",
-      "start": "17:30",
-      "end": "19:30",
-      "title": "“邦德膳食”培训 第九节",
-      "teacher": "周杰、郭楷",
-      "expected": "22人",
-      "track": "meal",
+      "id": "s033",
+      "date": "2026-12-09",
+      "start": "16:40",
+      "end": "17:40",
+      "title": "直播运营培训 第二节",
+      "teacher": "赵雪晴",
+      "expected": "15人",
+      "track": "live",
       "kind": "lesson"
     },
     {
       "id": "s017",
       "date": "2026-12-10",
-      "start": "",
-      "end": "",
+      "start": "16:30",
+      "end": "17:30",
       "title": "“邦德自媒体骨干工作坊” 第二节",
       "teacher": "王子健",
       "expected": "9人",
       "track": "workshop",
+      "kind": "lesson"
+    },
+    {
+      "id": "s020",
+      "date": "2026-12-10",
+      "start": "17:30",
+      "end": "19:30",
+      "title": "“邦德膳食”脚本创作培训宣讲会",
+      "teacher": "周杰",
+      "expected": "80人",
+      "track": "meal",
       "kind": "lesson"
     },
     {
@@ -347,17 +358,6 @@
       "expected": "9人",
       "track": "workshop",
       "kind": "milestone"
-    },
-    {
-      "id": "s033",
-      "date": "",
-      "start": "",
-      "end": "",
-      "title": "直播运营培训 第二节",
-      "teacher": "",
-      "expected": "",
-      "track": "live",
-      "kind": "lesson"
     },
     {
       "id": "s034",
