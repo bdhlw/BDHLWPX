@@ -3,8 +3,8 @@
     "title": "互联网“编导拍播”培训课程安排",
     "subtitle": "2026-2027学年度 · 产学研发展中心",
     "source": "2026-2027学年度编拍播导培训课程安排_261112_2.docx",
-    "updatedAt": "2026-12-15T03:06:42.473Z",
-    "total": 39
+    "updatedAt": "2026-12-15T05:14:15.204Z",
+    "total": 40
   },
   "sessions": [
     {
@@ -15,8 +15,9 @@
       "title": "《大学生自媒体入门》（试听课） 第一节",
       "teacher": "王子健",
       "expected": "30人",
-      "track": "common",
-      "kind": "trial"
+      "track": "other",
+      "kind": "trial",
+      "countsAsLesson": true
     },
     {
       "id": "s002",
@@ -26,30 +27,33 @@
       "title": "《大学生自媒体入门》（试听课） 第二节",
       "teacher": "王子健",
       "expected": "32人",
-      "track": "common",
-      "kind": "trial"
+      "track": "other",
+      "kind": "trial",
+      "countsAsLesson": true
     },
     {
       "id": "s003",
       "date": "2026-10-29",
-      "start": "",
-      "end": "",
+      "start": "07:00",
+      "end": "08:00",
       "title": "互联网“编导拍播”培训动员会",
-      "teacher": "-",
+      "teacher": "张文荣、郁能文、赵荣善、郑楷",
       "expected": "1000人",
-      "track": "common",
-      "kind": "public"
+      "track": "other",
+      "kind": "public",
+      "countsAsLesson": true
     },
     {
       "id": "s004",
       "date": "2026-11-04",
-      "start": "",
-      "end": "",
+      "start": "17:00",
+      "end": "18:30",
       "title": "互联网“编导拍播”培训宣讲会",
       "teacher": "周杰、郭楷、王子健",
       "expected": "90人",
-      "track": "common",
-      "kind": "public"
+      "track": "other",
+      "kind": "public",
+      "countsAsLesson": true
     },
     {
       "id": "s005",
@@ -60,7 +64,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s006",
@@ -71,7 +76,8 @@
       "teacher": "王子健",
       "expected": "9人",
       "track": "workshop",
-      "kind": "milestone"
+      "kind": "milestone",
+      "countsAsLesson": true
     },
     {
       "id": "s007",
@@ -82,7 +88,20 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
+    },
+    {
+      "id": "s009",
+      "date": "2026-11-17",
+      "start": "16:30",
+      "end": "17:30",
+      "title": "“自媒体IP”培训 第一节",
+      "teacher": "王子健",
+      "expected": "30人",
+      "track": "ip",
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s008",
@@ -93,18 +112,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
-    },
-    {
-      "id": "s009",
-      "date": "2026-11-17",
-      "start": "",
-      "end": "",
-      "title": "“自媒体IP”培训 第一节",
-      "teacher": "王子健",
-      "expected": "30人",
-      "track": "ip",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s010",
@@ -115,7 +124,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s011",
@@ -126,7 +136,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s012",
@@ -137,7 +148,8 @@
       "teacher": "",
       "expected": "",
       "track": "live",
-      "kind": "milestone"
+      "kind": "milestone",
+      "countsAsLesson": true
     },
     {
       "id": "s014",
@@ -148,7 +160,20 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
+    },
+    {
+      "id": "scrp44",
+      "date": "2026-12-03",
+      "start": "08:30",
+      "end": "11:30",
+      "title": "互联网“编导拍播”第一阶段成果展示会",
+      "teacher": "张文荣、周杰",
+      "expected": "128人",
+      "track": "other",
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s016",
@@ -159,7 +184,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s018",
@@ -170,7 +196,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s015",
@@ -181,7 +208,8 @@
       "teacher": "王子健",
       "expected": "10人",
       "track": "ip",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s033",
@@ -192,7 +220,8 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s017",
@@ -203,7 +232,8 @@
       "teacher": "王子健",
       "expected": "9人",
       "track": "workshop",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s020",
@@ -213,8 +243,9 @@
       "title": "“邦德膳食”编导培训宣讲会暨 第一节课",
       "teacher": "周杰",
       "expected": "80人",
-      "track": "meal",
-      "kind": "lesson"
+      "track": "docs",
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s021",
@@ -224,8 +255,9 @@
       "title": "“邦德膳食”编导培训 第二节",
       "teacher": "周杰、郭楷",
       "expected": "25人",
-      "track": "meal",
-      "kind": "lesson"
+      "track": "docs",
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s034",
@@ -236,7 +268,8 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "sj7te2",
@@ -246,8 +279,21 @@
       "title": "“新野青年”影展及AI短剧制作培训宣讲会",
       "teacher": "上海美丸文化传媒有限公司",
       "expected": "80人",
-      "track": "other",
-      "kind": "lesson"
+      "track": "ai",
+      "kind": "lesson",
+      "countsAsLesson": false
+    },
+    {
+      "id": "s019",
+      "date": "2026-12-17",
+      "start": "16:30",
+      "end": "17:30",
+      "title": "“自媒体IP”培训 第三节",
+      "teacher": "王子健",
+      "expected": "10人",
+      "track": "ip",
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s022",
@@ -257,19 +303,9 @@
       "title": "“邦德膳食”编导培训 第三节",
       "teacher": "周杰、郭楷",
       "expected": "25人",
-      "track": "meal",
-      "kind": "lesson"
-    },
-    {
-      "id": "s019",
-      "date": "2026-12-17",
-      "start": "",
-      "end": "",
-      "title": "“自媒体IP”培训 第三节",
-      "teacher": "王子健",
-      "expected": "10人",
-      "track": "ip",
-      "kind": "lesson"
+      "track": "docs",
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s023",
@@ -280,7 +316,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s035",
@@ -291,7 +328,8 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s025",
@@ -302,7 +340,8 @@
       "teacher": "周杰、郭楷",
       "expected": "22人",
       "track": "meal",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s027",
@@ -313,7 +352,8 @@
       "teacher": "王子健",
       "expected": "9人",
       "track": "workshop",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s024",
@@ -324,7 +364,8 @@
       "teacher": "王子健",
       "expected": "30人",
       "track": "ip",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s029",
@@ -335,7 +376,8 @@
       "teacher": "王子健",
       "expected": "9人",
       "track": "workshop",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s030",
@@ -346,7 +388,8 @@
       "teacher": "王子健",
       "expected": "视招生情况而定",
       "track": "ip",
-      "kind": "milestone"
+      "kind": "milestone",
+      "countsAsLesson": false
     },
     {
       "id": "s026",
@@ -357,7 +400,8 @@
       "teacher": "王子健",
       "expected": "30人",
       "track": "ip",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s028",
@@ -368,7 +412,8 @@
       "teacher": "王子健",
       "expected": "30人",
       "track": "ip",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s031",
@@ -379,7 +424,8 @@
       "teacher": "王子健",
       "expected": "9人",
       "track": "workshop",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s032",
@@ -390,7 +436,8 @@
       "teacher": "王子健",
       "expected": "9人",
       "track": "workshop",
-      "kind": "milestone"
+      "kind": "milestone",
+      "countsAsLesson": true
     },
     {
       "id": "s036",
@@ -401,7 +448,8 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s037",
@@ -412,7 +460,8 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s038",
@@ -423,7 +472,8 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     },
     {
       "id": "s039",
@@ -434,7 +484,8 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
-      "kind": "lesson"
+      "kind": "lesson",
+      "countsAsLesson": true
     }
   ]
 }
