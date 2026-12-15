@@ -3,8 +3,8 @@
     "title": "互联网“编导拍播”培训课程安排",
     "subtitle": "2026-2027学年度 · 产学研发展中心",
     "source": "2026-2027学年度编拍播导培训课程安排_261112_2.docx",
-    "updatedAt": "2026-12-15T02:38:14.126Z",
-    "total": 38
+    "updatedAt": "2026-12-15T03:06:42.473Z",
+    "total": 39
   },
   "sessions": [
     {
@@ -236,6 +236,17 @@
       "teacher": "赵雪晴",
       "expected": "15人",
       "track": "live",
+      "kind": "lesson"
+    },
+    {
+      "id": "sj7te2",
+      "date": "2026-12-16",
+      "start": "16:30",
+      "end": "17:30",
+      "title": "“新野青年”影展及AI短剧制作培训宣讲会",
+      "teacher": "上海美丸文化传媒有限公司",
+      "expected": "80人",
+      "track": "other",
       "kind": "lesson"
     },
     {
