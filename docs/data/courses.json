@@ -3,7 +3,7 @@
     "title": "互联网“编导拍播”培训课程安排",
     "subtitle": "2026-2027学年度 · 产学研发展中心",
     "source": "2026-2027学年度编拍播导培训课程安排_261112_2.docx",
-    "updatedAt": "2026-12-10T07:44:54.313Z",
+    "updatedAt": "2026-12-15T02:35:50.211Z",
     "total": 38
   },
   "sessions": [
@@ -179,7 +179,7 @@
       "end": "17:30",
       "title": "“自媒体IP”培训 第二节",
       "teacher": "王子健",
-      "expected": "30人",
+      "expected": "10人",
       "track": "ip",
       "kind": "lesson"
     },
@@ -208,9 +208,9 @@
     {
       "id": "s020",
       "date": "2026-12-10",
-      "start": "17:30",
-      "end": "19:30",
-      "title": "“邦德膳食”脚本创作培训宣讲会",
+      "start": "17:00",
+      "end": "18:00",
+      "title": "“邦德膳食”编导培训宣讲会暨第一节课",
       "teacher": "周杰",
       "expected": "80人",
       "track": "meal",
@@ -219,34 +219,45 @@
     {
       "id": "s021",
       "date": "2026-12-15",
-      "start": "17:30",
-      "end": "19:30",
-      "title": "“邦德膳食”培训 第十节",
+      "start": "17:00",
+      "end": "19:00",
+      "title": "“邦德膳食”编导培训第二节",
       "teacher": "周杰、郭楷",
-      "expected": "22人",
+      "expected": "25人",
       "track": "meal",
       "kind": "lesson"
     },
     {
-      "id": "s019",
+      "id": "s034",
       "date": "2026-12-16",
-      "start": "",
-      "end": "",
-      "title": "“自媒体IP”培训 第三节",
-      "teacher": "王子健",
-      "expected": "30人",
-      "track": "ip",
+      "start": "16:30",
+      "end": "17:30",
+      "title": "直播运营培训 第三节",
+      "teacher": "赵雪晴",
+      "expected": "15人",
+      "track": "live",
       "kind": "lesson"
     },
     {
       "id": "s022",
       "date": "2026-12-17",
-      "start": "17:30",
-      "end": "19:30",
-      "title": "“邦德膳食”培训 第十一节",
+      "start": "17:00",
+      "end": "19:00",
+      "title": "“邦德膳食”编导培训第三节",
       "teacher": "周杰、郭楷",
-      "expected": "22人",
+      "expected": "25人",
       "track": "meal",
+      "kind": "lesson"
+    },
+    {
+      "id": "s019",
+      "date": "2026-12-17",
+      "start": "",
+      "end": "",
+      "title": "“自媒体IP”培训 第三节",
+      "teacher": "王子健",
+      "expected": "10人",
+      "track": "ip",
       "kind": "lesson"
     },
     {
@@ -360,24 +371,13 @@
       "kind": "milestone"
     },
     {
-      "id": "s034",
-      "date": "",
-      "start": "",
-      "end": "",
-      "title": "直播运营培训 第三节",
-      "teacher": "",
-      "expected": "",
-      "track": "live",
-      "kind": "lesson"
-    },
-    {
       "id": "s035",
       "date": "",
       "start": "",
       "end": "",
       "title": "直播运营培训 第四节",
-      "teacher": "",
-      "expected": "",
+      "teacher": "赵雪晴",
+      "expected": "15人",
       "track": "live",
       "kind": "lesson"
     },
@@ -387,8 +387,8 @@
       "start": "",
       "end": "",
       "title": "直播运营培训 第五节",
-      "teacher": "",
-      "expected": "",
+      "teacher": "赵雪晴",
+      "expected": "15人",
       "track": "live",
       "kind": "lesson"
     },
@@ -398,8 +398,8 @@
       "start": "",
       "end": "",
       "title": "直播运营培训 第六节",
-      "teacher": "",
-      "expected": "",
+      "teacher": "赵雪晴",
+      "expected": "15人",
       "track": "live",
       "kind": "lesson"
     },
@@ -409,8 +409,8 @@
       "start": "",
       "end": "",
       "title": "直播运营培训 第七节",
-      "teacher": "",
-      "expected": "",
+      "teacher": "赵雪晴",
+      "expected": "15人",
       "track": "live",
       "kind": "lesson"
     },
@@ -420,8 +420,8 @@
       "start": "",
       "end": "",
       "title": "直播运营培训 第八节",
-      "teacher": "",
-      "expected": "",
+      "teacher": "赵雪晴",
+      "expected": "15人",
       "track": "live",
       "kind": "lesson"
     }
