@@ -3,15 +3,17 @@
 /* ============================ 基础常量 ============================ */
 
 const TRACK_META = {
-  ip:       { key: 'ip',       name: '“自媒体IP”方向',   short: 'IP 培训',   hex: '#e04a32', soft: '#fdeeeb', desc: '试听课 · 系统课 · 中级课程' },
-  meal:     { key: 'meal',     name: '“邦德膳食”方向',   short: '膳食培训',  hex: '#2aa25a', soft: '#e8f6ee', desc: '系列实操课 · 每周两次' },
-  workshop: { key: 'workshop', name: '“邦德自媒体骨干工作坊”方向', short: '工作坊',    hex: '#d9861f', soft: '#fdf3e4', desc: '骨干培养 · 例会 · 结营' },
-  live:     { key: 'live',     name: '“直播运营”方向',   short: '直播运营',  hex: '#36485a', soft: '#e9eef3', desc: '计划 8 节 · 首节宣讲已排期' },
+  ip:       { key: 'ip',       name: '“自媒体IP”方向',   short: 'IP 培训',   hex: '#e04a32', soft: '#fdeeeb', desc: '试听课 · 系统课 · 中级课程', owner: '产学研 · 王子健' },
+  meal:     { key: 'meal',     name: '“邦德膳食”方向',   short: '膳食培训',  hex: '#2aa25a', soft: '#e8f6ee', desc: '系列实操课 · 每周两次', owner: '亚龙集团 · 膳食团队', closed: true },
+  docs:     { key: 'docs',     name: '“邦德膳食”编导方向', short: '编导培训', hex: '#7ec46f', soft: '#eef8e8', desc: '编导系列 · 计划 3 节', owner: '亚龙集团 · 膳食团队' },
+  workshop: { key: 'workshop', name: '“邦德自媒体骨干工作坊”方向', short: '工作坊',    hex: '#d9861f', soft: '#fdf3e4', desc: '骨干培养 · 例会 · 结营', owner: '产学研 · 王子健' },
+  live:     { key: 'live',     name: '“直播运营”方向',   short: '直播运营',  hex: '#36485a', soft: '#e9eef3', desc: '计划 8 节 · 首节宣讲已排期', owner: '产学研 · 赵雪晴', plan: 8 },
+  ai:       { key: 'ai',       name: 'AI短片制作培训',   short: 'AI短片',    hex: '#6b4fa8', soft: '#f2edfa', desc: '第三方合作 · 计划 6 节', owner: '第三方 · 美丸文化', plan: 6 },
   common:   { key: 'common',   name: '公共课程',       short: '公共课程',  hex: '#8b8681', soft: '#f0ede9', desc: '试听 · 动员 · 宣讲，仅计入总数' },
   other:    { key: 'other',    name: '其他方向',       short: '其他',      hex: '#a8a29b', soft: '#f2efeb', desc: '未归类课程' },
 };
 // 只有这些是「方向」，参与方向进度统计
-const TRACK_ORDER = ['ip', 'meal', 'workshop', 'live'];
+const TRACK_ORDER = ['ip', 'meal', 'docs', 'workshop', 'live', 'ai'];
 // 公共课程：计入总课程数，但不计入任何方向的进度
 const COMMON = ['common'];
 
@@ -143,7 +145,8 @@ const state = {
   filter: 'all',
   today: startOfDay(new Date()),
   editing: [],
-  editMode: false,                  // 拖动编辑模式
+  editMode: false,                  // 编辑模式
+  listView: 'week',                 // 列表弹窗当前视图（周 / 月 / 年）
   savedSnapshot: '',                // 上次保存时的数据快照（判断有没有未保存改动）
   unpushed: false,                  // 本地已保存但还没推送到线上
 };
@@ -272,6 +275,7 @@ async function loadData() {
     expected: s.expected || '',
     track: TRACK_META[s.track] ? s.track : 'other',
     kind: s.kind || 'lesson',
+    countsAsLesson: s.countsAsLesson !== false,
   }));
   state.savedSnapshot = snapshotOf();
   applyModeUI();
@@ -309,16 +313,14 @@ function applyModeUI() {
     const el = $(sel);
     if (el) el.hidden = READONLY;
   });
-  // 拖动编辑 / 推送上线只在可写模式下出现
-  const dragBtn = $('#btn-dragmode');
-  if (dragBtn) dragBtn.hidden = READONLY;
+  // 编辑入口只在可写模式下出现
   if (READONLY && state.editMode) setEditMode(false);
-  syncPushButton();
+  syncEditUI();
   const hint = $('#edit-hint');
   if (hint) {
     hint.textContent = isStatic
-      ? '改动保存在本机浏览器（可「导出 JSON」后覆盖仓库数据，让其他人也看到）'
-      : '修改后保存，看板会立即更新（自动备份上一版）';
+      ? '改完点「保存修改」写入本机浏览器'
+      : '改完点「保存修改」即写入 data/courses.json（自动备份上一版）';
   }
   const tip = $('#tip-backup');
   if (tip) {
@@ -352,20 +354,28 @@ function stats() {
 }
 
 function trackStats(key) {
-  const list = state.data.sessions.filter((s) => s.track === key);
-  const done = list.filter((s) => s.date && s.date < TODAY_ISO).length;
-  const tbd = list.filter((s) => !s.date).length;
-  const next = list
-    .filter((s) => s.date && s.date >= TODAY_ISO)
-    .sort((a, b) => (a.date + (a.start || '99')).localeCompare(b.date + (b.start || '99')))[0];
-  return { total: list.length, done, tbd, todo: list.length - done, next, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
+  const meta = TRACK_META[key] || {};
+  /* countsAsLesson === false 的课次（如开班、仪式）只出现在日程里，不计入「节」数 */
+  const list = state.data.sessions.filter((s) => s.track === key && s.countsAsLesson !== false);
+  const dated = list.filter((s) => s.date);
+  const plan = Math.max(Number(meta.plan) || 0, list.length);
+  let done = list.filter((s) => s.date && s.date < TODAY_ISO).length;
+  /* 已结课的方向：整个方向的课次记为已上完 */
+  if (meta.closed) done = plan;
+  const next = meta.closed ? null
+    : list.filter((s) => s.date && s.date >= TODAY_ISO)
+      .sort((a, b) => (a.date + (a.start || '99')).localeCompare(b.date + (b.start || '99')))[0];
+  return {
+    total: plan, done, tbd: Math.max(0, plan - dated.length), todo: plan - done, next, closed: !!meta.closed,
+    pct: plan ? Math.round((done / plan) * 100) : 0,
+  };
 }
 
-/** 三个方向（参与方向进度统计） */
+/** 参与方向进度统计的方向（公共课 / 其他方向不进这里，其他方向在总览左列单独出一张小卡） */
 function presentTracks() {
   const set = new Set(state.data.sessions.map((s) => s.track));
   const order = TRACK_ORDER.filter((k) => set.has(k));
-  const extra = [...set].filter((k) => !TRACK_ORDER.includes(k) && !COMMON.includes(k) && TRACK_META[k]);
+  const extra = [...set].filter((k) => k !== 'other' && !TRACK_ORDER.includes(k) && !COMMON.includes(k) && TRACK_META[k]);
   return [...order, ...extra];
 }
 
@@ -394,7 +404,7 @@ function renderOverview() {
     $('#stat-foot').innerHTML =
       `<div>首课 ${fmtMD(st.first)} · 末课 ${fmtMD(st.last)} · 已完成 ${st.pct}%</div>` +
       (st.commonTotal
-        ? `<div class="foot-note">公共课 ${st.commonTotal} 节不计入方向进度 · 四方向合计 ${dirTotal} 节${st.tbd ? `（含 ${st.tbd} 节待排期）` : ''}</div>`
+        ? `<div class="foot-note">公共课 ${st.commonTotal} 节不计入方向进度 · ${presentTracks().length} 个方向合计 ${dirTotal} 节${st.tbd ? `（含 ${st.tbd} 节待排期）` : ''}</div>`
         : '');
   }
 
@@ -406,9 +416,12 @@ function renderOverview() {
     `<span class="meta-src">　|　${esc(src)}${esc(up)}</span>`;
 
   const wrap = $('#track-cards');
-  wrap.innerHTML = presentTracks().map((key) => {
+  renderOtherCard();
+  wrap.innerHTML = presentTracks().map((key, i) => {
     const t = trackOf(key);
     const s = trackStats(key);
+    /* 第 1 列留给总课程数 / 其他方向两张卡，方向卡从第 2 列起排，每行三张 */
+    const pos = `grid-column:${2 + (i % 3)};grid-row:${1 + Math.floor(i / 3)};`;
     let nextHtml;
     if (s.next) {
       nextHtml = `<div class="track-next"><span class="nx-date">${fmtMD(s.next.date)} ${s.next.start || ''}</span><b>${esc(s.next.title)}</b></div>`;
@@ -418,9 +431,12 @@ function renderOverview() {
       nextHtml = `<div class="track-next"><span class="nx-date">—</span><b>课程已全部完成</b></div>`;
     }
     return `
-      <div class="track-card" style="--tc:${t.hex}">
+      <div class="track-card" style="--tc:${t.hex};${pos}">
         <div class="track-head">
-          <div class="track-name">${esc(t.name)}</div>
+          <div class="track-name-row">
+            <div class="track-name">${esc(t.name)}</div>
+            ${t.owner ? `<span class="track-owner">${esc(t.owner)}</span>` : ''}
+          </div>
           <div class="track-sub">${esc(s.tbd ? `计划 ${s.total} 节 · ${s.tbd} 节待排期` : t.desc)}</div>
         </div>
         <div class="track-bar"><span style="width:${s.pct}%"></span></div>
@@ -434,6 +450,40 @@ function renderOverview() {
         ${nextHtml}
       </div>`;
   }).join('');
+}
+
+/* 总课程数卡片下方的小卡：其他方向（含公共课程，不计入方向进度） */
+function renderOtherCard() {
+  const wrap = $('#other-card');
+  if (!wrap) return;
+  const pick = (k) => state.data.sessions.filter((s) => s.track === k && s.countsAsLesson !== false);
+  const other = pick('other');
+  const common = pick('common');
+  const list = other.concat(common);
+  const done = list.filter((s) => s.date && s.date < TODAY_ISO).length;
+  const total = list.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const sub = [
+    common.length ? `公共课 ${common.length} 节` : '',
+    other.length ? `未归类 ${other.length} 节` : '',
+  ].filter(Boolean).join(' · ') || '暂未收录课次';
+
+  wrap.innerHTML = `
+    <div class="track-card is-mini" style="--tc:#9c968f">
+      <div class="track-name-row">
+        <div class="track-name">其他方向</div>
+        <span class="track-owner">不含在方向进度内</span>
+      </div>
+      <div class="track-sub">${esc(sub)}</div>
+      <div class="track-bar"><span style="width:${pct}%"></span></div>
+      <div class="track-nums">
+        <div class="track-meta">
+          <span>已上 <b>${done}</b> 节</span>
+          <span>待上 <b>${total - done}</b> 节</span>
+        </div>
+        <div class="track-ratio"><b>${pct}</b>%</div>
+      </div>
+    </div>`;
 }
 
 /* ============================ 渲染：筛选 ============================ */
@@ -465,11 +515,18 @@ function renderWeek() {
   const we = days[6];
 
   const weekSessions = days.flatMap((d) => sessionsOn(iso(d)));
-  $('#view-title').innerHTML =
-    `<b>${ws.getFullYear()}年${ws.getMonth() + 1}月${ws.getDate()}日 — ${we.getMonth() + 1}月${we.getDate()}日</b>` +
-    `<span>本周 ${weekSessions.length} 节${state.filter !== 'all' ? '（已按方向筛选）' : ''}</span>`;
+  const p2 = (n) => String(n).padStart(2, '0');
+  const filterNote = state.filter !== 'all' ? '（已按方向筛选）' : '';
+  $('#view-title').style.display = 'none';
 
-  $('#panel-week').innerHTML = `<div class="week-grid">${days.map((d) => {
+  $('#panel-week').innerHTML =
+    `<div class="cal-head">` +
+      `<div class="ch-left"><span class="ch-month">${state.cursor.getMonth() + 1}<em>月</em></span>` +
+      `<span class="ch-year">${state.cursor.getFullYear()} 年</span></div>` +
+      `<div class="ch-meta">本周 ${weekSessions.length} 节${filterNote} · ` +
+      `${p2(ws.getMonth() + 1)}.${p2(ws.getDate())} — ${p2(we.getMonth() + 1)}.${p2(we.getDate())}</div>` +
+    `</div>` +
+    `<div class="week-grid">${days.map((d) => {
     const key = iso(d);
     const list = sessionsOn(key);
     const isToday = sameDay(d, state.today);
@@ -530,8 +587,15 @@ function renderMonth() {
       </div>`);
   }
 
-  $('#view-title').innerHTML = `<b>${y}年${m + 1}月</b><span>本月 ${total} 节${state.filter !== 'all' ? '（已按方向筛选）' : ''}</span>`;
+  $('#view-title').style.display = 'none';
+  const mm = String(m + 1).padStart(2, '0');
+  const lastDay = new Date(y, m + 1, 0).getDate();
+  const filterNote = state.filter !== 'all' ? '（已按方向筛选）' : '';
   $('#panel-month').innerHTML = `
+    <div class="cal-head">
+      <div class="ch-left"><span class="ch-month">${m + 1}<em>月</em></span><span class="ch-year">${y} 年</span></div>
+      <div class="ch-meta">本月 ${total} 节${filterNote} · ${mm}.01 — ${mm}.${lastDay}</div>
+    </div>
     <div class="month-dow">${['一', '二', '三', '四', '五', '六', '日'].map((x) => `<div>周${x}</div>`).join('')}</div>
     <div class="month-grid">${cells.join('')}</div>`;
 }
@@ -617,7 +681,7 @@ function renderYear() {
 /* ============================ 渲染：调度 ============================ */
 
 function renderAll() {
-  if (state.filter !== 'all' && !presentTracks().includes(state.filter)) state.filter = 'all';
+  if (state.filter !== 'all' && !allTracks().includes(state.filter)) state.filter = 'all';
   renderOverview();
   renderFilters();
   renderView();
@@ -625,6 +689,7 @@ function renderAll() {
 }
 
 function renderView() {
+  $('#view-title').style.display = '';
   const nav = $('#nav-group');
   nav.hidden = state.view === 'year';
   $('#panel-week').hidden = state.view !== 'week';
@@ -673,6 +738,92 @@ $('#filters').addEventListener('click', (e) => {
   renderView();
 });
 
+/* ============================ 列表视图（周 / 月 / 年） ============================ */
+
+/** 指定范围的日期区间与标题（默认跟随看板当前视图） */
+function listRange(view) {
+  const v = view || state.view;
+  if (v === 'week') {
+    const ws = startOfWeek(state.cursor);
+    const we = addDays(ws, 6);
+    const f = (d) => `${d.getMonth() + 1}月${d.getDate()}日`;
+    return {
+      view: 'week', from: iso(ws), to: iso(we), label: '本周',
+      sub: `${ws.getFullYear()}年${f(ws)} — ${f(we)}`,
+    };
+  }
+  if (v === 'month') {
+    const y = state.cursor.getFullYear(), m = state.cursor.getMonth();
+    const first = new Date(y, m, 1);
+    const last = new Date(y, m + 1, 0);
+    return {
+      view: 'month', from: iso(first), to: iso(last), label: '本月',
+      sub: `${y}年${m + 1}月1日 — ${m + 1}月${last.getDate()}日`,
+    };
+  }
+  const y = state.cursor.getFullYear();
+  return {
+    view: 'year', from: `${y}-01-01`, to: `${y}-12-31`, label: `${y}年`,
+    sub: `${y}年1月1日 — 12月31日`,
+  };
+}
+
+function openList(view) {
+  const r = listRange(view);
+  state.listView = r.view;
+  const items = state.data.sessions
+    .filter((s) => s.date && s.date >= r.from && s.date <= r.to)
+    .filter((s) => state.filter === 'all' || s.track === state.filter)
+    .sort((a, b) => (a.date === b.date
+      ? (a.start || '99').localeCompare(b.start || '99')
+      : a.date.localeCompare(b.date)));
+
+  const rows = items.map((s) => {
+    const d = parseISO(s.date);
+    const t = trackOf(s.track);
+    const past = s.date < TODAY_ISO;
+    const day = r.view === 'year'
+      ? `<b>${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}</b> <span class="lt-dow">${DOW[d.getDay()]}</span>`
+      : `<b>${d.getMonth() + 1}月${d.getDate()}日</b> <span class="lt-dow">${DOW[d.getDay()]}</span>`;
+    return `
+      <tr data-row="${esc(s.id)}" class="${past ? 'is-past' : ''}" title="点击编辑「${esc(s.title)}」">
+        <td>${day}</td>
+        <td>${esc(timeText(s))}</td>
+        <td class="lt-title">${esc(s.title)}</td>
+        <td>${esc(s.teacher || '—')}</td>
+        <td>${esc(s.expected || '—')}</td>
+        <td><span class="lt-track" style="--tc:${t.hex}"><i></i>${esc(t.name)}</span></td>
+      </tr>`;
+  }).join('');
+
+  $('#list-title').textContent = r.label + '课程列表';
+  $('#list-sub').textContent =
+    r.sub + ` · 共 ${items.length} 节` + (state.filter !== 'all' ? '（已按方向筛选）' : '');
+  $('#list-body').innerHTML = rows ||
+    '<tr><td colspan="6" class="lt-empty">本周期没有课程</td></tr>';
+  $('#list-foot').textContent = items.length
+    ? (READONLY ? '只读看板，仅供查看' : '点任意一行可进入编辑')
+    : '';
+  $$('#list-segmented button').forEach((b) => b.classList.toggle('active', b.dataset.lview === r.view));
+  openModal('#modal-list');
+}
+
+$('#btn-list').addEventListener('click', () => openList());
+$('#list-segmented').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-lview]');
+  if (!b) return;
+  openList(b.dataset.lview);
+});
+
+$('#list-body').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-row]');
+  if (!tr || READONLY) return;
+  const id = tr.dataset.row;
+  closeModal('#modal-list');
+  if (!state.editMode) setEditMode(true);
+  openEdit(id);
+});
+
 // 年视图：点击月份进入月视图
 $('#panel-year').addEventListener('click', (e) => {
   const mo = e.target.closest('.year-month');
@@ -683,11 +834,12 @@ $('#panel-year').addEventListener('click', (e) => {
   renderView();
 });
 
-// 点击课程 → 打开编辑（拖动刚结束时忽略这一次点击）
+// 点击课程 → 进入编辑模式并打开该课（拖动刚结束时忽略这一次点击）
 document.addEventListener('click', (e) => {
   if (justDragged) { justDragged = false; e.stopPropagation(); return; }
   const el = e.target.closest('[data-edit]');
   if (el) {
+    if (!READONLY && !state.editMode) setEditMode(true);
     openEdit(el.dataset.edit);
     return;
   }
@@ -726,6 +878,42 @@ function toast(msg) {
   toastTimer = setTimeout(() => (el.hidden = true), 2600);
 }
 
+/* 推送成功弹窗 */
+let pushModalTimer = null;
+function closePushModal() {
+  const el = document.getElementById('push-modal');
+  if (el) el.hidden = true;
+  clearTimeout(pushModalTimer);
+}
+function pushSuccessModal(sha) {
+  let el = document.getElementById('push-modal');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'push-modal';
+    el.className = 'pmodal';
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="pm-card" role="dialog" aria-modal="true" aria-labelledby="pm-title">' +
+      '<div class="pm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></div>' +
+      '<div class="pm-t" id="pm-title">推送成功</div>' +
+      '<div class="pm-d"></div>' +
+      '<button class="pm-btn" type="button">知道了</button>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', (ev) => {
+      if (ev.target === el || ev.target.closest('.pm-btn')) closePushModal();
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') closePushModal();
+    });
+  }
+  el.querySelector('.pm-d').innerHTML =
+    '已提交到 GitHub（版本 <b>' + String(sha || '').slice(0, 7) + '</b>）<br>约 1 分钟后线上生效';
+  el.hidden = false;
+  clearTimeout(pushModalTimer);
+  pushModalTimer = setTimeout(closePushModal, 6000);
+}
+
 /* ============================ 拖动改期 ============================ */
 
 let justDragged = false;   // 刚拖完，吞掉紧随其后的一次点击
@@ -751,26 +939,45 @@ function updateDirtyBar() {
   const dirty = isDirty() && !READONLY;
   bar.hidden = !dirty;
   document.body.classList.toggle('has-dirty', dirty);
+  const be = $('#btn-edit');
+  if (be) be.classList.toggle('has-dirty', dirty);
   if (!dirty) return;
   const moved = movedList();
-  $('#dirty-text').textContent = moved.length
-    ? `已移动 ${moved.length} 节课，尚未保存`
-    : '课程表有未保存的改动';
+  $('#dirty-text').textContent =
+    (moved.length ? `已移动 ${moved.length} 节课` : '有未保存的改动') +
+    ' · 点右上角「保存修改」';
 }
 
-function setEditMode(on) {
-  state.editMode = !!on && !READONLY;
-  document.body.classList.toggle('is-dragmode', state.editMode);
-  const btn = $('#btn-dragmode');
+/* 顶栏编辑按钮的双态：编辑课程 ⇄ 保存修改 */
+function syncEditUI() {
+  const btn = $('#btn-edit');
   if (btn) {
-    btn.classList.toggle('on', state.editMode);
+    btn.classList.toggle('is-save', state.editMode);
     const lbl = btn.querySelector('.lbl');
-    if (lbl) lbl.textContent = state.editMode ? '拖动编辑 · 开' : '拖动编辑';
+    if (lbl) lbl.textContent = state.editMode ? '保存修改' : '编辑课程';
+    const svg = btn.querySelector('svg');
+    if (svg) {
+      svg.innerHTML = state.editMode
+        ? '<path d="M4 10.5l4 4L16.5 6"/>'
+        : '<path d="M13.5 3.5l3 3L7 16H4v-3z"/>';
+    }
+    btn.title = state.editMode
+      ? '把本次所有修改写入本机（自动备份上一版）'
+      : '进入编辑模式：可拖动改期、点击课程修改信息';
   }
   const hint = $('#drag-hint');
   if (hint) hint.hidden = !state.editMode;
+  document.body.classList.toggle('is-dragmode', state.editMode);
   syncPushButton();
-  if (state.editMode) toast('拖动编辑已开启：按住课程块拖到其它日期');
+  updateDirtyBar();
+}
+
+function setEditMode(on) {
+  const next = !!on && !READONLY;
+  if (next === state.editMode) { syncEditUI(); return; }
+  state.editMode = next;
+  syncEditUI();
+  if (state.editMode) toast('编辑模式：拖动可改期，点课程可改信息；改完点右上角「保存修改」');
 }
 
 /** 目标日期格（周视图的某一列 / 月视图的某一格） */
@@ -893,8 +1100,6 @@ function renumberTracks(keys) {
 
 document.addEventListener('pointerdown', beginDrag, { passive: true });
 
-$('#btn-dragmode').addEventListener('click', () => setEditMode(!state.editMode));
-
 $('#btn-undo').addEventListener('click', () => {
   try {
     state.data.sessions = JSON.parse(state.savedSnapshot || '[]');
@@ -907,33 +1112,58 @@ $('#btn-undo').addEventListener('click', () => {
   toast('已撤销未保存的改动');
 });
 
-$('#btn-save-drag').addEventListener('click', async () => {
-  const btn = $('#btn-save-drag');
+/* 顶栏按钮：编辑模式外只进入编辑模式（不弹列表），编辑模式内保存 */
+$('#btn-edit').addEventListener('click', () => {
+  if (READONLY) return;
+  if (!state.editMode) {
+    setEditMode(true);
+  } else {
+    saveToLocal();
+  }
+});
+
+/* 统一保存：把看板上的所有改动写入本机（弹窗里还没应用的内容一并应用） */
+async function saveToLocal() {
+  if (READONLY) return;
+  if (state.saving) return;
+  const editModal = $('#modal-edit');
+  if (editModal && !editModal.hidden) {
+    if (!applyEditing({ quiet: true })) return;   // 应用失败就别保存
+  }
+  if (!isDirty()) {
+    const m = $('#modal-edit');
+    if (m && !m.hidden) closeModal('#modal-edit');
+    setEditMode(false);
+    toast('没有改动，已退出编辑模式');
+    return;
+  }
+  const btn = $('#btn-edit');
   if (btn.disabled) return;
-  const moved = movedList();
-  const tracks = [...new Set(moved.map((s) => s.track))];
   btn.disabled = true;
-  const label = btn.textContent;
-  btn.textContent = '保存中…';
+  state.saving = true;
+  const lbl = btn.querySelector('.lbl');
+  if (lbl) lbl.textContent = '保存中…';
   try {
+    const moved = movedList();
+    const tracks = [...new Set(moved.map((s) => s.track))];
     const renum = renumberTracks(tracks);
     await persistSessions(state.data.sessions, { github: false });
     state.savedSnapshot = snapshotOf();
     state.unpushed = true;
     renderAll();
-    updateDirtyBar();
-    syncPushButton();
+    setEditMode(false);
     toast(
       `已保存到本机${renum ? `，并按日期重排了 ${renum} 处节数` : ''}` +
-        (canPush() ? ' · 可点右上角「推送上线」' : '')
+        (canPush() ? ' · 可点「推送上线」' : '')
     );
   } catch (err) {
     toast('保存失败：' + err.message);
   } finally {
+    state.saving = false;
     btn.disabled = false;
-    btn.textContent = label;
+    syncEditUI();
   }
-});
+}
 
 /* --- 推送上线 --- */
 
@@ -950,7 +1180,7 @@ function syncPushButton() {
 
 $('#btn-push').addEventListener('click', async () => {
   if (READONLY) return;
-  if (isDirty()) { toast('还有未保存的改动，先点「保存到本机」'); return; }
+  if (isDirty()) { toast('还有未保存的改动，先点右上角「保存修改」'); return; }
   const cfg = GH.get();
   if (!cfg.token) {
     toast('还没配置令牌，先填一下仓库和访问令牌');
@@ -971,7 +1201,7 @@ $('#btn-push').addEventListener('click', async () => {
     );
     state.unpushed = false;
     syncPushButton();
-    toast(`已推送到 GitHub（${sha.slice(0, 7)}），约 1 分钟后线上生效`);
+    pushSuccessModal(sha);
   } catch (err) {
     toast('推送失败：' + err.message);
   } finally {
@@ -1049,8 +1279,6 @@ $('#maint-clear').addEventListener('click', () => {
 });
 
 /* ============================ 编辑课程 ============================ */
-
-$('#btn-edit').addEventListener('click', () => openEdit(null));
 
 function openEdit(focusId) {
   if (READONLY) return;
@@ -1139,7 +1367,8 @@ $('#btn-add-row').addEventListener('click', () => {
   }
 });
 
-$('#btn-save').addEventListener('click', async () => {
+/* 弹窗里的修改只应用到看板（内存），真正写盘由右上角「保存修改」统一负责 */
+function applyEditing(opts = {}) {
   const clean = state.editing
     .filter((s) => s.title.trim())
     .map((s) => ({
@@ -1152,6 +1381,7 @@ $('#btn-save').addEventListener('click', async () => {
       expected: (s.expected || '').trim(),
       track: s.track,
       kind: s.kind || 'lesson',
+      countsAsLesson: s.countsAsLesson !== false,
     }))
     .sort((a, b) => {
       if (!a.date && b.date) return 1;          // 待排期的排到最后
@@ -1160,31 +1390,27 @@ $('#btn-save').addEventListener('click', async () => {
       return a.date === b.date ? (a.start || '99').localeCompare(b.start || '99') : a.date.localeCompare(b.date);
     });
 
-  if (!clean.length) { toast('至少需要保留一节课'); return; }
+  if (!clean.length) { toast('至少需要保留一节课'); return false; }
 
   const dropped = state.editing.length - clean.length;
-  try {
-    const saved = await persistSessions(clean);
-    state.data.sessions = clean;
-    state.data.meta.total = clean.length;
-    state.data.meta.updatedAt = new Date().toISOString();
-    if (saved.mode === 'static') state.data.meta.localDraft = true;
-    closeModal('#modal-edit');
-    applyModeUI();
-    renderAll();
-    const tail =
-      saved.mode === 'github'
-        ? ' · 已提交到 GitHub，约 1 分钟全站生效'
-        : saved.mode === 'github-error'
-        ? ' · 提交 GitHub 失败（' + saved.error + '），已存在本机浏览器'
-        : saved.mode === 'static'
-        ? ' · 存在本机浏览器'
-        : '';
-    toast(`已保存 ${clean.length} 节课${dropped ? `（忽略了 ${dropped} 条没有课名的空行）` : ''}${tail}`);
-  } catch (err) {
-    toast('保存失败：' + err.message);
+  state.data.sessions = clean;
+  state.data.meta.total = clean.length;
+  state.data.meta.updatedAt = new Date().toISOString();
+  closeModal('#modal-edit');
+  renderAll();
+  updateDirtyBar();
+  if (!opts.quiet) {
+    toast(
+      `已应用到看板：${clean.length} 节课` +
+        (dropped ? `（忽略了 ${dropped} 条没有课名的空行）` : '') +
+        ' · 点右上角「保存修改」写盘'
+    );
   }
-});
+  return true;
+}
+
+/* 弹窗主按钮：直接落盘（内部会先把弹窗改动应用回看板） */
+$('#btn-save').addEventListener('click', () => { saveToLocal(); });
 
 /** 保存课程：本地服务写文件，静态版写 localStorage 草稿
  *  opts.github === false 时即使配了令牌也只写本机（拖动改期走这条，推送是单独一步）
@@ -1335,6 +1561,7 @@ async function uploadFile(file) {
     status.textContent = `✓ 已读取「${out.source}」，共识别 ${out.total} 节课，看板已同步更新。` + tail;
     renderSourceBox();
     toast(`课程表已更新，共 ${out.total} 节课`);
+    setEditMode(false);   // 上传即已落盘，退出编辑模式，避免再出现「保存」
     fileInput.value = '';
     setTimeout(() => closeModal('#modal-upload'), saved.mode === 'github-error' ? 4000 : 1400);
   } catch (err) {
@@ -1370,7 +1597,7 @@ function refreshToday() {
 applyHash();
 loadData().then(() => {
   const m = new URLSearchParams(location.search).get('modal');
-  if (m === 'edit') openEdit(null);
+  if (m === 'edit') { if (!READONLY) setEditMode(true); openEdit(null); }
   if (m === 'upload') { $('#upload-status').hidden = true; openModal('#modal-upload'); renderSourceBox(); }
 
   // 跨零点：每分钟对一次日期（含电脑休眠醒来、标签页切回）

@@ -31,7 +31,7 @@
   --neutral-soft: #f0eeeb;
   --shadow: 0 1px 2px rgba(27, 26, 25, .04), 0 8px 24px -12px rgba(27, 26, 25, .16);
   --radius: 14px;
-  --pad: clamp(20px, 2.4vw, 52px);
+  --pad: 24px;
 }
 
 * { box-sizing: border-box; }
@@ -236,8 +236,8 @@ main { max-width: 1800px; margin: 0 auto; padding: 20px var(--pad) 56px; }
 
 .overview {
   display: grid;
-  grid-template-columns: 262px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 262px repeat(3, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: 22px;
 }
 
@@ -286,9 +286,20 @@ main { max-width: 1800px; margin: 0 auto; padding: 20px var(--pad) 56px; }
 
 .track-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+/* 方向卡直接参与总览网格排版（display:contents），这样左列两张卡与右侧两行严格对齐 */
+.track-grid { display: contents; }
+/* 左列：总课程数（第一行）+ 其他方向小卡（第二行），与右侧三张卡共用行高 */
+.total-card { grid-column: 1; grid-row: 1; }
+#other-card { grid-column: 1; grid-row: 2; }
+.track-mini { display: flex; flex-direction: column; min-height: 0; }
+.track-mini > .track-card { flex: 1 1 auto; padding: 13px 14px; gap: 9px; justify-content: space-between; }
+.track-card.is-mini .track-name { font-size: 15px; }
+.track-card.is-mini .track-ratio b { font-size: 26px; }
+.track-card.is-mini .track-bar { height: 4px; }
+.track-card.is-mini .track-owner { margin-top: 3px; font-size: 9px; }
 .track-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -310,8 +321,24 @@ main { max-width: 1800px; margin: 0 auto; padding: 20px var(--pad) 56px; }
   background: var(--tc);
 }
 .track-head { display: block; }
+/* 卡片右上角：跑道圆标注责任方（小字号），与课程名同一行 */
+.track-name-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.track-name-row .track-name { flex: 1 1 auto; min-width: 0; }
+.track-owner {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, .20);
+  border: 1px solid rgba(255, 255, 255, .38);
+  color: #fff;
+}
 .track-nums { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.track-name { font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.28; }
+.track-name { font-size: 17.5px; font-weight: 600; letter-spacing: -.02em; line-height: 1.32; overflow-wrap: anywhere; }
 .track-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .track-ratio { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1; }
 .track-ratio b { color: var(--tc); font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: .95; }
@@ -418,6 +445,15 @@ main { max-width: 1800px; margin: 0 auto; padding: 20px var(--pad) 56px; }
   overflow: hidden;
 }
 .panel[hidden] { display: none; }
+
+/* 月视图卡头：月份作日历卡主标题 */
+.cal-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 15px 18px 13px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ch-left { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.ch-month { font-size: 32px; font-weight: 700; color: var(--brand); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ch-month em { font-size: 15px; font-style: normal; font-weight: 600; margin-left: 3px; }
+.ch-year { font-size: 13px; color: var(--muted); }
+.ch-meta { font-size: 12.5px; color: var(--muted); padding-bottom: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 760px) { .ch-meta { display: none; } }
 
 /* ---------------- 周视图 ---------------- */
 .week-grid {
@@ -782,11 +818,46 @@ main { max-width: 1800px; margin: 0 auto; padding: 20px var(--pad) 56px; }
 .toast[hidden] { display: none; }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
 
+/* 推送成功弹窗 */
+.pmodal {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(27, 26, 25, .30);
+  animation: pmFade .18s ease;
+}
+.pmodal[hidden] { display: none; }
+.pm-card {
+  width: 344px; max-width: calc(100vw - 40px);
+  background: #fff; border-radius: 16px; padding: 26px 24px 20px; text-align: center;
+  box-shadow: 0 30px 70px -28px rgba(0, 0, 0, .55);
+  animation: pmIn .22s cubic-bezier(.22, .8, .3, 1);
+}
+.pm-ic {
+  width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(42, 162, 90, .12); color: #2AA25A;
+}
+.pm-ic svg { width: 26px; height: 26px; }
+.pm-t { font-size: 16.5px; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
+.pm-d { margin-top: 8px; font-size: 12.5px; line-height: 1.75; color: var(--ink2); }
+.pm-d b { font-family: "Space Grotesk"; font-weight: 500; color: var(--ink); }
+.pm-btn {
+  margin-top: 18px; width: 100%; height: 38px; border: 0; border-radius: 10px;
+  background: #2AA25A; color: #fff; font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: .15s;
+}
+.pm-btn:hover { background: #248F4F; }
+@keyframes pmFade { from { opacity: 0; } }
+@keyframes pmIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
 @media (max-width: 1180px) {
   .track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1080px) {
+  /* 窄屏改回单列自上而下：总课程数 → 各方向 → 其他方向 */
   .overview { grid-template-columns: 1fr; }
+  .total-card, #other-card, .track-card { grid-column: auto !important; grid-row: auto !important; }
+  #other-card { order: 9; }
 }
 /* ---------------- 移动端 ---------------- */
 @media (max-width: 820px) {
@@ -978,3 +1049,30 @@ body.has-dirty .toast { bottom: 86px; }
   .chips { flex-wrap: wrap; overflow-x: visible; }
   .chip { flex: 0 0 auto; }
 }
+
+/* ================= 2026-12-07：编辑入口统一到右上角 ================= */
+/* 编辑模式下按钮变成「保存修改到本地」，颜色加深一档以便区分 */
+.btn.primary.is-save { background: #8f1a18; }
+.btn.primary.is-save:hover { background: #7b1614; }
+.btn.primary.has-dirty { box-shadow: 0 0 0 3px rgba(180, 32, 30, .16), 0 8px 20px -8px rgba(180, 32, 30, .5); }
+
+/* 列表视图 */
+.list-table tbody tr { cursor: pointer; }
+.list-table tbody tr:hover td { background: #faf9f7; }
+.list-table td { height: 40px; }
+.list-table .lt-title { font-weight: 600; color: var(--text); }
+.list-table .lt-dow { color: #8a8f9c; font-size: 11.5px; }
+.list-table tr.is-past .lt-title { color: #7d838f; }
+.lt-track { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5b6270; }
+.lt-track i { width: 8px; height: 8px; border-radius: 50%; background: var(--tc); flex: none; }
+.lt-empty { text-align: center; color: #9aa0ac; padding: 30px 0; font-size: 13px; }
+
+/* 列表弹窗内的视图切换条 */
+.list-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.list-bar .segmented button { padding: 5px 14px; font-size: 12.5px; }
+
+@media (max-width: 620px) {
+  #btn-list .lbl { display: none; }
+  #btn-list { padding: 0 9px; }
+}
+
