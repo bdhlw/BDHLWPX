@@ -731,6 +731,7 @@ main { max-width: 1800px; margin: 0 auto; padding: 20px var(--pad) 56px; }
 .row-del:hover { background: #fff0f0; color: #e03e3e; }
 .edit-table tr.dirty input, .edit-table tr.dirty select { background: #fffbeb; }
 .edit-table tr.is-new input, .edit-table tr.is-new select { background: #f5f8ff; }
+.edit-table tr.track-auto select { background: #eef8e8; box-shadow: 0 0 0 2px rgba(126,196,111,.45); }
 .edit-table tr.is-tbd td { background: #faf8f5; }
 .edit-table tr.is-tbd input[type="date"] { color: #b3ada6; }
 

@@ -4,8 +4,8 @@
 
 const TRACK_META = {
   ip:       { key: 'ip',       name: '“自媒体IP”方向',   short: 'IP 培训',   hex: '#e04a32', soft: '#fdeeeb', desc: '试听课 · 系统课 · 中级课程', owner: '产学研 · 王子健' },
-  meal:     { key: 'meal',     name: '“邦德膳食”方向',   short: '膳食培训',  hex: '#2aa25a', soft: '#e8f6ee', desc: '系列实操课 · 每周两次', owner: '亚龙集团 · 膳食团队', closed: true },
-  docs:     { key: 'docs',     name: '“邦德膳食”编导方向', short: '编导培训', hex: '#7ec46f', soft: '#eef8e8', desc: '编导系列 · 计划 3 节', owner: '亚龙集团 · 膳食团队' },
+  meal:     { key: 'meal',     name: '“邦德膳食”方向',   short: '膳食培训',  hex: '#2aa25a', soft: '#e8f6ee', desc: '系列实操课 · 每周两次', owner: '亚龙集团 · 膳食团队' },
+  docs:     { key: 'docs',     name: '“邦德膳食”编导方向', short: '编导培训', hex: '#7ec46f', soft: '#eef8e8', desc: '编导系列 · 计划 3 节', owner: '亚龙集团 · 膳食团队', plan: 3 },
   workshop: { key: 'workshop', name: '“邦德自媒体骨干工作坊”方向', short: '工作坊',    hex: '#d9861f', soft: '#fdf3e4', desc: '骨干培养 · 例会 · 结营', owner: '产学研 · 王子健' },
   live:     { key: 'live',     name: '“直播运营”方向',   short: '直播运营',  hex: '#36485a', soft: '#e9eef3', desc: '计划 8 节 · 首节宣讲已排期', owner: '产学研 · 赵雪晴', plan: 8 },
   ai:       { key: 'ai',       name: 'AI短片制作培训',   short: 'AI短片',    hex: '#6b4fa8', soft: '#f2edfa', desc: '第三方合作 · 计划 6 节', owner: '第三方 · 美丸文化', plan: 6 },
@@ -134,6 +134,20 @@ function normalizeTitle(raw) {
   });
   t = t.replace(/(\S)\s*(第[一二三四五六七八九十]+节)/g, '$1 $2');
   return t.replace(/\s{2,}/g, ' ').trim();
+}
+
+/* 课名里的方向关键词 → 所属方向：改课名时方向自动跟着变，卡片统计与下面课表保持联动 */
+function guessTrack(raw) {
+  const t = String(raw == null ? '' : raw);
+  if (!t) return null;
+  if (/编导拍播/.test(t)) return null;              // “编导拍播”是项目总称，不是“编导方向”
+  if (/编导/.test(t)) return 'docs';
+  if (/膳食/.test(t)) return 'meal';
+  if (/自媒体\s*IP/i.test(t)) return 'ip';
+  if (/工作坊/.test(t)) return 'workshop';
+  if (/直播/.test(t)) return 'live';
+  if (/AI\s*短片|AI\s*短剧|短剧|影展/i.test(t)) return 'ai';
+  return null;
 }
 
 /* ============================ 状态 ============================ */
@@ -359,14 +373,12 @@ function trackStats(key) {
   const list = state.data.sessions.filter((s) => s.track === key && s.countsAsLesson !== false);
   const dated = list.filter((s) => s.date);
   const plan = Math.max(Number(meta.plan) || 0, list.length);
-  let done = list.filter((s) => s.date && s.date < TODAY_ISO).length;
-  /* 已结课的方向：整个方向的课次记为已上完 */
-  if (meta.closed) done = plan;
-  const next = meta.closed ? null
-    : list.filter((s) => s.date && s.date >= TODAY_ISO)
-      .sort((a, b) => (a.date + (a.start || '99')).localeCompare(b.date + (b.start || '99')))[0];
+  /* 已上 / 待上 一律按课次的实际日期算，不再用任何写死的「已结课」状态，保证卡片与下方课表联动 */
+  const done = list.filter((s) => s.date && s.date < TODAY_ISO).length;
+  const next = list.filter((s) => s.date && s.date >= TODAY_ISO)
+    .sort((a, b) => (a.date + (a.start || '99')).localeCompare(b.date + (b.start || '99')))[0] || null;
   return {
-    total: plan, done, tbd: Math.max(0, plan - dated.length), todo: plan - done, next, closed: !!meta.closed,
+    total: plan, done, tbd: Math.max(0, plan - dated.length), todo: plan - done, next,
     pct: plan ? Math.round((done / plan) * 100) : 0,
   };
 }
@@ -1327,6 +1339,18 @@ $('#edit-body').addEventListener('input', (e) => {
   const item = state.editing.find((s) => s.id === tr.dataset.id);
   if (!item) return;
   item[f] = el.value;
+  /* 课名写出方向关键词时，方向自动跟随（如把课名改成「“邦德膳食”培训 第九节」→ 膳食方向） */
+  if (f === 'title') {
+    const g = guessTrack(el.value);
+    const sel = tr.querySelector('select[data-f="track"]');
+    if (g && g !== item.track) {
+      item.track = g;
+      if (sel) sel.value = g;
+      tr.classList.add('track-auto');
+      clearTimeout(tr.__t);
+      tr.__t = setTimeout(() => tr.classList.remove('track-auto'), 1400);
+    }
+  }
 });
 $('#edit-body').addEventListener('change', (e) => {
   const el = e.target;
